@@ -278,10 +278,10 @@
   resolved "https://registry.yarnpkg.com/@protobufjs/utf8/-/utf8-1.1.0.tgz#a777360b5b39a1a2e5106f8e858f2fd2d060c570"
   integrity sha512-Vvn3zZrhQZkkBE8LSuW3em98c0FwgO4nxzv6OdSxPKJIEKY2bGbHn+mhGIPerzI4twdxaP8/0+06HBpwf345Lw==
 
-"@raydium-io/raydium-sdk-v2@npm:r-ttt-2@0.0.32":
-  version "0.0.32"
-  resolved "https://registry.yarnpkg.com/r-ttt-2/-/r-ttt-2-0.0.32.tgz#3d858acb2fa79a6fb0be74f2fd946f7aa9334340"
-  integrity sha512-V0gtAs4Qy/suiFXBQqUpXc1UbCwUAcYe0AbOX7fDb4bGX1K8oMxS25+c+fiOzGzEvkud+dghsn4rkXpxNR2BQQ==
+"@raydium-io/raydium-sdk-v2@0.2.89-alpha":
+  version "0.2.89-alpha"
+  resolved "https://registry.yarnpkg.com/@raydium-io/raydium-sdk-v2/-/raydium-sdk-v2-0.2.89-alpha.tgz#1e5bf97115c41595d34360e28c1b1f5e31b077b9"
+  integrity sha512-mWt//PRBkpiXkXcmRJEv209f7qnRmIlzl2TycV+h5wPmB/W7Yan5HOsVu2uveQcHbrvgqESY81ctCTVWBGJqoQ==
   dependencies:
     "@solana/addresses" "^8.5.0"
     "@solana/buffer-layout" "^4.0.1"
