@@ -2,7 +2,6 @@ import {
   ApiV3PoolInfoConcentratedItem,
   CLMM_PROGRAM_ID,
   DEVNET_PROGRAM_ID,
-  PositionInfoLayout,
   printSimulate,
   getPdaLockClPositionIdV2,
   CLMM_LOCK_PROGRAM_ID,

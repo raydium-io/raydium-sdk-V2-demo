@@ -29,11 +29,11 @@ export const addLiquidity = async () => {
   if (raydium.cluster === 'mainnet') {
     // On mainnet, fetch comprehensive pool details from the Raydium API.
     const data = await raydium.api.fetchPoolById({ ids: poolId })
-    poolInfo = data[0]
+    poolInfo = data[0] as ApiV3PoolInfoStandardItem
   } else {
     // On devnet/testnet, fetch minimal pool data directly from the RPC node.
     const data = await raydium.liquidity.getPoolInfoFromRpc({ poolId })
-    poolInfo = data.poolInfo
+    poolInfo = data.poolInfo as ApiV3PoolInfoStandardItem
     poolKeys = data.poolKeys
   }
 
