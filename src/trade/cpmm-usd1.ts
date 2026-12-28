@@ -98,6 +98,7 @@ export async function routeSwap(raydium: Raydium, input: { pool: string, mint: s
         chainTime: Math.floor(raydium.chainTimeData?.chainTime ?? Date.now() / 1000),
         slippage: 0.30,
         epochInfo: await raydium.connection.getEpochInfo(),
+        blockTimestamp: Math.floor(Date.now() / 1000),
     })
 
     console.log('swapRoutes', swapRoutes)

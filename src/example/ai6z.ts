@@ -1,6 +1,6 @@
 import {
   ApiV3PoolInfoConcentratedItem,
-  TickUtils,
+  TickUtil,
   PoolUtils,
   ClmmKeys,
   printSimulate,
@@ -41,22 +41,27 @@ export const createPositionFromLiquidity = async () => {
   const inputA = false
   const [startPrice, endPrice] = [poolInfo.price * 0.9, poolInfo.price * 1.1]
 
-  const { tick: lowerTick } = TickUtils.getPriceAndTick({
-    poolInfo,
+  const { tick: lowerTick } = TickUtil.getPriceAndTick({
     price: new Decimal(startPrice),
-    baseIn: true,
+    mintADecimals: poolInfo.mintA.decimals,
+    mintBDecimals: poolInfo.mintB.decimals,
+    zeroForOne: true,
+    tickSpacing: poolInfo.config.tickSpacing,
   })
 
-  const { tick: upperTick } = TickUtils.getPriceAndTick({
-    poolInfo,
+  const { tick: upperTick } = TickUtil.getPriceAndTick({
     price: new Decimal(endPrice),
-    baseIn: true,
+    mintADecimals: poolInfo.mintA.decimals,
+    mintBDecimals: poolInfo.mintB.decimals,
+    zeroForOne: true,
+    tickSpacing: poolInfo.config.tickSpacing,
   })
 
   const epochInfo = await raydium.fetchEpochInfo()
   const res = await PoolUtils.getLiquidityAmountOutFromAmountIn({
     poolInfo,
-    slippage,
+    // the margin is added below: the SDK's amountSlippage* fields are minimums
+    slippage: 0,
     inputA,
     tickUpper: Math.max(lowerTick, upperTick),
     tickLower: Math.min(lowerTick, upperTick),
@@ -66,13 +71,18 @@ export const createPositionFromLiquidity = async () => {
     epochInfo: epochInfo,
   })
 
+  // the input side is exact, the other side may cost up to `slippage` more
+  const withSlippage = (amount: BN) => new BN(new Decimal(amount.toString()).mul(1 + slippage).toFixed(0))
+  const amountMaxA = inputA ? res.amountA.amount : withSlippage(res.amountA.amount)
+  const amountMaxB = inputA ? withSlippage(res.amountB.amount) : res.amountB.amount
+
   console.log('computed lp/amountA/amountB to ins:', {
     lp: res.liquidity.toString(),
-    amountMaxA: `${new Decimal(res[inputA ? 'amountA' : 'amountSlippageA'].amount.toString())
+    amountMaxA: `${new Decimal(amountMaxA.toString())
       .div(10 ** poolInfo.mintA.decimals)
       .toDecimalPlaces(poolInfo.mintA.decimals)
       .toString()} ${poolInfo.mintA.address}`,
-    amountMaxB: `${new Decimal(res[inputA ? 'amountSlippageB' : 'amountB'].amount.toString())
+    amountMaxB: `${new Decimal(amountMaxB.toString())
       .div(10 ** poolInfo.mintB.decimals)
       .toDecimalPlaces(poolInfo.mintB.decimals)
       .toString()} ${poolInfo.mintB.address}`,
@@ -84,8 +94,8 @@ export const createPositionFromLiquidity = async () => {
     tickUpper: Math.max(lowerTick, upperTick),
     tickLower: Math.min(lowerTick, upperTick),
     liquidity: res.liquidity,
-    amountMaxA: res[inputA ? 'amountA' : 'amountSlippageA'].amount,
-    amountMaxB: res[inputA ? 'amountSlippageB' : 'amountB'].amount,
+    amountMaxA,
+    amountMaxB,
     ownerInfo: {
       useSOLBalance: true,
     },

@@ -1,4 +1,4 @@
-import { CLMM_PROGRAM_ID, DEVNET_PROGRAM_ID, TickUtils, Raydium } from '@raydium-io/raydium-sdk-v2'
+import { CLMM_PROGRAM_ID, DEVNET_PROGRAM_ID, TickUtil, Raydium } from '@raydium-io/raydium-sdk-v2'
 import { initSdk } from '../config'
 import cron from 'node-cron'
 import Decimal from 'decimal.js'
@@ -26,16 +26,8 @@ async function checkPosition() {
     const poolPositions = allPosition.filter((p) => p.poolId.toBase58() === poolId)
 
     poolPositions.forEach(async (position, idx) => {
-      const priceLower = TickUtils.getTickPrice({
-        poolInfo: data.poolInfo,
-        tick: position.tickLower,
-        baseIn: true,
-      }).price
-      const priceUpper = TickUtils.getTickPrice({
-        poolInfo: data.poolInfo,
-        tick: position.tickUpper,
-        baseIn: true,
-      }).price
+      const priceLower = TickUtil.tickToPrice(position.tickLower, data.poolInfo.mintA.decimals, data.poolInfo.mintB.decimals)
+      const priceUpper = TickUtil.tickToPrice(position.tickUpper, data.poolInfo.mintA.decimals, data.poolInfo.mintB.decimals)
 
       console.log(
         `\n===== position ${idx + 1} =====\n`,
@@ -83,15 +75,19 @@ async function checkPosition() {
         console.log(`priceLower:${recreateLower}\npriceUpper: ${recreateUpper}`)
 
         /* create position here */
-        // const { tick: lowerTick } = TickUtils.getPriceAndTick({
-        //   poolInfo: data.poolInfo,
+        // const { tick: lowerTick } = TickUtil.getPriceAndTick({
         //   price: recreateLower,
-        //   baseIn: true,
+        //   mintADecimals: data.poolInfo.mintA.decimals,
+        //   mintBDecimals: data.poolInfo.mintB.decimals,
+        //   zeroForOne: true,
+        //   tickSpacing: data.poolInfo.config.tickSpacing,
         // })
-        // const { tick: upperTick } = TickUtils.getPriceAndTick({
-        //   poolInfo: data.poolInfo,
+        // const { tick: upperTick } = TickUtil.getPriceAndTick({
         //   price: recreateUpper,
-        //   baseIn: true,
+        //   mintADecimals: data.poolInfo.mintA.decimals,
+        //   mintBDecimals: data.poolInfo.mintB.decimals,
+        //   zeroForOne: true,
+        //   tickSpacing: data.poolInfo.config.tickSpacing,
         // })
 
         // const inputAmount = new BN(10000)

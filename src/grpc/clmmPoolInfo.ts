@@ -1,4 +1,4 @@
-import { PoolInfoLayout, SqrtPriceMath } from '@raydium-io/raydium-sdk-v2';
+import { PoolInfoLayout, TickUtil } from '@raydium-io/raydium-sdk-v2';
 import Client from "@triton-one/yellowstone-grpc";
 import base58 from "bs58";
 import { grpcToken, grpcUrl } from "../config";
@@ -51,7 +51,7 @@ async function callback(_data: any, programId: string) {
   const formatData = PoolInfoLayout.decode(data.account.data)
   const pk = base58.encode(data.account.pubkey)
 
-  console.log(pk, SqrtPriceMath.sqrtPriceX64ToPrice(formatData.sqrtPriceX64, formatData.mintDecimalsA, formatData.mintDecimalsB))
+  console.log(pk, TickUtil.sqrtPriceX64ToPrice(formatData.sqrtPriceX64, formatData.mintDecimalsA, formatData.mintDecimalsB))
 }
 
 clmmPoolInfo()
